@@ -178,6 +178,7 @@ CityGroupping AS (
         city,
         category_name
 )
+select * from (
 SELECT
     cg.city,
     cg.category_name,
@@ -189,11 +190,8 @@ SELECT
             cg.rental_hours DESC
     ) rank
 FROM
-    CityGroupping cg
-ORDER BY
-    rank
-LIMIT
-    2;
+    CityGroupping cg ) res
+where rank = 1;
 
 -- checking that there are no records in rental for stores in cities like '%-%'
 -- SELECT
