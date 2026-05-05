@@ -1,8 +1,3 @@
-/*
- SELECT table_name 
- FROM information_schema.tables 
- WHERE table_schema = 'public';
- */
 --1. Output the number of movies in each category, sorted descending.
 SELECT
     c.name AS category_name,
