@@ -1,15 +1,9 @@
-/*
- SELECT table_name 
- FROM information_schema.tables 
- WHERE table_schema = 'public';
- */
 --1. Output the number of movies in each category, sorted descending.
 SELECT
     c.name AS category_name,
-    count(f.film_id) movie_count
+    count(fc.film_id) movie_count
 FROM
     film_category fc
-    JOIN film f ON f.film_id = fc.film_id
     JOIN category c ON c.category_id = fc.category_id
 GROUP BY
     c.name
@@ -28,6 +22,7 @@ FROM
     JOIN film_actor fa ON fa.film_id = f.film_id
     JOIN actor a ON a.actor_id = fa.actor_id
 GROUP BY
+    a.actor_id,
     first_name,
     last_name
 ORDER BY
@@ -62,7 +57,7 @@ FROM
 WHERE
     NOT EXISTS (
         SELECT
-            *
+            1
         FROM
             inventory i
         WHERE
@@ -105,17 +100,17 @@ WHERE
 -- Sort by the number of inactive customers in descending order.
 SELECT
     ci.city,
-    sum(COALESCE(c.active, 0)) active_customer,
-    sum(
-        CASE
-            WHEN c.active = 0 THEN 1
-            ELSE 0
-        END
-    ) inactive_ccustomer
+    Count(c.active) FILTER(
+        WHERE
+            c.active = 1
+    ) AS active_customer,
+    Count(c.active) FILTER (
+        WHERE
+            c.active = 0
+    ) AS inactive_ccustomer
 FROM
     customer c
-    JOIN store s ON s.store_id = c.store_id
-    JOIN address a ON a.address_id = s.address_id
+    JOIN address a ON a.address_id = c.address_id
     RIGHT JOIN city ci ON ci.city_id = a.city_id
 GROUP BY
     ci.city
@@ -155,25 +150,13 @@ CityGroupping AS (
         city,
         category_name,
         sum(rental_hours) rental_hours,
-        'category starts with a' city_type
+        CASE
+            WHEN category_name ilike 'a%' THEN 'category starts with a'
+            WHEN city LIKE '%-%' THEN 'City contains -'
+            ELSE 'others'
+        END city_type
     FROM
         t
-    WHERE
-        category_name ilike 'a%'
-    GROUP BY
-        city,
-        category_name
-    UNION
-    ALL
-    SELECT
-        city,
-        category_name,
-        sum(rental_hours) rental_hours,
-        'City contains -' city_type
-    FROM
-        t
-    WHERE
-        city LIKE '%-%'
     GROUP BY
         city,
         category_name
@@ -196,7 +179,8 @@ FROM
             CityGroupping cg
     ) res
 WHERE
-    rank = 1;
+    rank = 1
+    AND city_type <> 'others';
 
 -- checking that there are no records in rental for stores in cities like '%-%'
 -- SELECT
